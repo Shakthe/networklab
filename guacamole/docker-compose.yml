@@ -1,0 +1,50 @@
+version: "3.9"
+
+services:
+  guacd:
+    image: guacamole/guacd:1.5.4
+    container_name: guacd
+    restart: always
+    networks:
+      - guacnet
+
+  mysql:
+    image: mysql:8.0
+    container_name: guac-mysql
+    restart: always
+    environment:
+      MYSQL_ROOT_PASSWORD: rootpass
+      MYSQL_DATABASE: guacamole_db
+      MYSQL_USER: guacuser
+      MYSQL_PASSWORD: guacpass
+    volumes:
+      - ./initdb:/docker-entrypoint-initdb.d
+      - mysql_data:/var/lib/mysql
+    networks:
+      - guacnet
+
+  guacamole:
+    image: guacamole/guacamole:1.5.4
+    container_name: guacamole
+    restart: always
+    environment:
+      GUACD_HOSTNAME: guacd
+      MYSQL_HOSTNAME: mysql
+      MYSQL_PORT: 3306
+      MYSQL_DATABASE: guacamole_db
+      MYSQL_USER: guacuser
+      MYSQL_PASSWORD: guacpass
+      MYSQL_ROOT_PASSWORD: rootpass
+    ports:
+      - "8080:8080"
+    depends_on:
+      - guacd
+      - mysql
+    networks:
+      - guacnet
+
+volumes:
+  mysql_data:
+
+networks:
+  guacnet:
